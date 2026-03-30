@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      .squre {
+        height: 100%;
+        width: 10%;
+        background-color: rgba(138, 206, 0, 1);
+        border-right: 2px black solid;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .box {
+        background: linear-gradient(
+          90deg,
+          rgba(138, 206, 0, 1) 0%,
+          rgba(0, 0, 0, 1) 0%
+        );
+        border: 2px black solid;
+        height: 100px;
+        width: 1000px;
+
+        position: relative;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="box" class="box">
+      <div id="squre" class="squre">
+        <h1 id="text"></h1>
+      </div>
+    </div>
+    <script>
+      let counter = 0;
+      const text = document.getElementById("text");
+      const box = document.getElementById("box");
+      const squre = document.getElementById("squre");
+      squre.onmousedown = (event) => {
+        event.preventDefault()
+        if (event.button !== 0) return;
+        const leftstop =
+          box.getBoundingClientRect().width -
+          squre.getBoundingClientRect().width;
+        const offsetX = event.clientX - squre.getBoundingClientRect().left;
+
+        squre.style.position = "absolute";
+        moveTo(event);
+
+        function moveTo(event) {
+          let left = event.pageX - offsetX - box.getBoundingClientRect().left;
+          if (left > leftstop) left = leftstop;
+          if (left < 0) left = 0;
+          
+          
+          counter = Math.floor((left / leftstop) * 100);
+          
+          const step = 20;
+          const threshold = 10;
+          let snappedPercent = Math.round(counter / step) * step;
+          
+          if (Math.abs(counter - snappedPercent) < threshold) {
+            counter = snappedPercent;
+            left = (counter / 100) * leftstop;
+          }
+          
+          text.textContent = counter + "%";
+          squre.style.left = left + "px";
+          
+          box.style.background =
+          "linear-gradient(90deg, rgba(138, 206, 0, 1) " +
+          counter +
+          "%, rgba(0, 0, 0, 1) 0%)";          
+        }
+        document.addEventListener("mousemove", moveTo);
+        document.onmouseup = (event) => {
+          if (event.button !== 0) return;
+          document.removeEventListener("mousemove", moveTo);
+          document.onmouseup = null;
+        };
+      };
+      //1)Mousedown
+      //2)Mousemove
+      //3)Mouseup
+    </script>
+  </body>
+</html>
